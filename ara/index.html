@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<!-- PWA 및 모바일 전체화면 설정 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ARA - 마음의 질문</title> 
+
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- html2canvas 라이브러리 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Brush+Script&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet"> 
+
+<style>
+body {
+font-family: 'Noto Sans KR', sans-serif;
+min-height: 100dvh;
+background-color: #181325;
+color: #f3f4f6;
+}
+.font-serif-custom { font-family: 'Gowun Batang', serif; }
+.font-handwrite { font-family: 'Nanum Brush Script', cursive; } 
+
+.bg-ara-soft {
+background: radial-gradient(circle at top, #3b2d54 0%, #1a1429 80%);
+}
+.soft-card {
+background: rgba(59, 45, 84, 0.45);
+border: 2px solid rgba(216, 180, 254, 0.5);
+backdrop-filter: blur(12px);
+}
+.soft-card-hover:hover {
+background: rgba(76, 56, 112, 0.6);
+border-color: rgba(240, 171, 252, 0.8);
+}
+.glow-input:focus {
+box-shadow: 0 0 15px rgba(216, 180, 254, 0.4);
+border-color: #c084fc;
+}
+.golden-guidance-box {
+background: rgba(88, 52, 110, 0.35);
+border: 1px solid rgba(253, 224, 71, 0.35);
+box-shadow: 0 0 15px rgba(234, 179, 8, 0.1);
+}
+.expand-anim {
+transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+</style>
+</head>
+<body class="bg-ara-soft flex flex-col justify-between items-center min-h-screen p-4 sm:p-6 text-purple-50"> 
+
+<!-- BGM 오디오 태그 -->
+<audio id="bgm" loop preload="auto">
+<source src="clavier-music-chopin-nocturne-op-9-no-2-slowed-rain-321993 (online-audio-converter.com)-1.ogg" type="audio/ogg">
+브라우저가 오디오 재생을 지원하지 않습니다.
+</audio> 
+
+<!-- BGM 버튼 -->
+<div class="w-full max-w-md flex justify-end pt-2 pr-2">
+<button onclick="toggleAudio()" id="bgmBtn" class="text-xs bg-purple-900/50 hover:bg-purple-800/60 text-purple-200 border border-purple-400/30 px-3 py-1.5 rounded-full transition-all flex items-center gap-1.5 backdrop-blur-sm z-50">
+🎵 <span>음악 켜기</span>
+</button>
+</div> 
+
+<main class="w-full max-w-md my-auto py-6"> 
+
+<!-- Step 0: 표지 커버 전용 단독 페이지 (텍스트 없음) -->
+<section id="step0" class="space-y-6 text-center transition-all">
+<div class="w-full overflow-hidden rounded-2xl shadow-2xl border border-purple-400/30 cursor-pointer" onclick="nextStep('1')">
+<img src="1787969017308.png" alt="ARA Cover" class="w-full h-auto object-cover max-h-[500px]">
+</div>
+<button onclick="nextStep('1')" class="w-full py-4 bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-500 hover:to-fuchsia-500 text-white font-semibold rounded-xl text-lg shadow-lg shadow-purple-900/30 transition-all">
+여정 시작하기
+</button>
+</section> 
+
+<!-- Step 1: 오프닝 -->
+<section id="step1" class="hidden space-y-8 text-center transition-all">
+<button onclick="nextStep('0')" class="text-xs text-purple-400 hover:text-purple-300 flex items-center gap-1 transition-all">
+<span class="text-base leading-none">←</span> 표지로 돌아가기
+</button> 
+
+<div class="space-y-3">
+<span class="inline-block text-xs font-semibold tracking-widest text-purple-300 bg-purple-900/50 border border-purple-500/30 px-3 py-1 rounded-full">ARA MIND QUESTION</span>
+<h1 class="text-xl sm:text-2xl font-bold font-serif-custom leading-relaxed text-purple-100 tracking-tighter">
+지금 이 시간,<br>마음속에 알 수 없는 답답함을 느끼고<br>계신가요?
+</h1>
+</div> 
+
+<div class="p-6 soft-card rounded-2xl space-y-4 text-left">
+<p class="text-base sm:text-lg leading-relaxed text-purple-100 font-serif-custom">
+"당신을 괴롭혀온 그 고민,<br>사실 이미 당신은 그 답을 알고 있을 수도 있습니다."
+</p>
+<p class="text-sm leading-relaxed text-purple-300/90">
+모른 척 피해온 당신, 지금 아라와 함께 여행을 출발해 볼까요?
+</p>
+</div> 
+
+<button onclick="nextStep('2')" class="w-full py-4 bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-500 hover:to-fuchsia-500 text-white font-semibold rounded-xl text-lg shadow-lg shadow-purple-900/30 transition-all">
+아라와 함께 마음 여행 떠나기
+</button>
+</section> 
+
+<!-- Step 2: 1단계 대분류 -->
+<section id="step2" class="hidden space-y-4">
+<button onclick="nextStep('1')" class="text-xs text-purple-400 hover:text-purple-300 flex items-center gap-1 transition-all">
+<span class="text-base leading-none">←</span> 이전으로
+</button 
+
+<div class="text-center space-y-1 pb-2">
+<span class="text-xs font-semibold text-purple-300">1단계 / 영역 선택</span>
+<h2 class="text-xl font-bold font-serif-custom text-purple-100">가장 마음이 쓰이는 영역을 선택해 주세요</h2>
+</div> 
+
+<div class="space-y-3">
+<button onclick="selectCategory(1)" class="w-full p-5 text-left soft-card soft-card-hover rounded-xl transition-all">
+<div class="text-purple-100 font-bold text-base">1. 현실 / 돈 / 커리어</div>
+<div class="text-amber-200/90 text-xs mt-1 font-medium">남들과 비교되고, 미래가 불안할 때</div>
+</button>
+<button onclick="selectCategory(2)" class="w-full p-5 text-left soft-card soft-card-hover rounded-xl transition-all">
+<div class="text-purple-100 font-bold text-base">2. 관계 / 타인</div>
+<div class="text-amber-200/90 text-xs mt-1 font-medium">사람에 치이고, 거절이 어려울 때</div>
+</button>
+<button onclick="selectCategory(3)" class="w-full p-5 text-left soft-card soft-card-hover rounded-xl transition-all">
+<div class="text-purple-100 font-bold text-base">3. 마음 / 내면</div>
+<div class="text-amber-200/90 text-xs mt-1 font-medium">번아웃이 오고, 나 자신이 낯설 때</div>
+</button>
+</div>
+</section> 
+
+<!-- Step 3: 2단계 세부 상황 + 입체 조망 뷰 -->
+<section id="step3" class="hidden space-y-4">
+<button onclick="nextStep('2')" class="text-xs text-purple-400 hover:text-purple-300 flex items-center gap-1 transition-all">
+<span class="text-base leading-none">←</span> 이전으로
+</button 
+
+<div class="text-center space-y-1 pb-2">
+<span class="text-xs font-semibold text-purple-300">2단계 / 세부 상황</span>
+<h2 id="step3Title" class="text-xl font-bold font-serif-custom text-purple-100">조금 더 구체적인 상황을 골라볼까요?</h2>
+</div> 
+
+<div id="subCategoryList" class="space-y-3"></div> 
+
+<div id="perspectiveView" class="hidden space-y-4 expand-anim">
+<div class="p-4 bg-purple-900/40 border border-purple-400/40 rounded-2xl space-y-3 text-left">
+<div class="text-xs font-bold text-fuchsia-300 flex items-center gap-1">
+<span>✨</span> 선택하신 상황에 대한 입체적 조망
+</div> 
+
+<div class="p-3 bg-purple-950/60 rounded-xl space-y-1">
+<span class="text-xs font-semibold text-purple-300 flex items-center gap-1">👁️ 내면의 시선</span>
+<p id="perspectiveInternal" class="text-xs text-purple-200/90 leading-relaxed font-serif-custom"></p>
+</div> 
+
+<div class="p-3 bg-purple-950/60 rounded-xl space-y-1">
+<span class="text-xs font-semibold text-fuchsia-300 flex items-center gap-1">🌐 외부의 시선</span>
+<p id="perspectiveExternal" class="text-xs text-purple-200/90 leading-relaxed font-serif-custom"></p>
+</div>
+</div> 
+
+<div class="p-4 golden-guidance-box rounded-2xl text-center space-y-1">
+<p class="text-xs sm:text-sm font-serif-custom text-amber-200/95 leading-relaxed tracking-wide">
+"당신도 알 수 없었던 당신의 내면과 타인의 시선을 통해 더 깊은 곳을<br>들여다 보셨나요?<br><br>이제 아라와 함께 마지막 단계로 떠날 준비가 되셨으면 출발하시죠."
+</p>
+</div> 
+
+<button onclick="goToQuestions()" class="w-full py-4 bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-500 hover:to-fuchsia-500 text-white font-semibold rounded-xl text-base shadow-lg transition-all">
+이 마음에 답할 질문 고르기 ➔
+</button>
+</div>
+</section> 
+
+<!-- Step 4: 3단계 질문 선택지 -->
+<section id="step4" class="hidden space-y-4">
+<button onclick="nextStep('3')" class="text-xs text-purple-400 hover:text-purple-300 flex items-center gap-1 transition-all">
+<span class="text-base leading-none">←</span> 이전으로
+</button 
+
+<div class="text-center space-y-1 pb-2">
+<span class="text-xs font-semibold text-purple-300">3단계 / 질문 선택</span>
+<h2 class="text-xl font-bold font-serif-custom text-purple-100 leading-relaxed">이제 종착지에 도착했습니다.<br>마지막으로, 당신의 가슴을 울리는 질문을 한가지 선택해 주세요</h2>
+</div> 
+
+<div id="questionChoices" class="space-y-3"></div>
+</section> 
+
+<!-- Step 5: 손글씨 입력 -->
+<section id="step5" class="hidden space-y-4">
+<button onclick="nextStep('4')" class="text-xs text-purple-400 hover:text-purple-300 flex items-center gap-1 transition-all">
+<span class="text-base leading-none">←</span> 이전 질문 다시 고르기
+</button 
+
+<div class="text-center space-y-1 pb-2">
+<span class="text-xs font-semibold text-purple-300">마음의 해답</span>
+<h2 class="text-xl font-bold font-serif-custom text-purple-100">선택하신 질문에 대한 나의 다짐</h2>
+</div> 
+
+<div class="p-5 soft-card rounded-2xl text-center">
+<p id="selectedQuestionDisplay" class="text-base font-serif-custom text-purple-100 leading-relaxed font-bold">
+"선택한 질문"
+</p>
+</div> 
+
+<div class="space-y-2">
+<label class="block text-xs text-purple-300 text-center">
+✨ 이 질문이 건넨 울림을 당신의 언어로 한 줄 적어보세요
+</label>
+<textarea id="userAnswer" rows="3"
+placeholder="예시) 남들과 비교하기보다 어제보다 자란 나를 따뜻하게 안아주자."
+class="w-full p-4 bg-purple-950/70 border border-purple-400/40 rounded-xl text-purple-100 placeholder-purple-400/50 focus:outline-none glow-input font-handwrite text-xl leading-relaxed resize-none transition-all"></textarea>
+</div> 
+
+<button onclick="finishCard()" class="w-full py-4 bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-500 hover:to-fuchsia-500 text-white font-semibold rounded-xl text-lg shadow-lg transition-all">
+아라의 조언과 함께 카드 완성하기
+</button>
+</section> 
+
+<!-- Step 6: 최종 ARA 카드 -->
+<section id="step6" class="hidden space-y-6">
+<div id="araCard" class="p-6 sm:p-7 bg-gradient-to-b from-purple-900/80 via-slate-900 to-purple-950 border border-purple-400/40 rounded-3xl space-y-5 text-center shadow-2xl relative overflow-hidden">
+<div class="space-y-1">
+<span class="text-[10px] tracking-widest text-purple-300 font-semibold uppercase">ARA Mind Card</span>
+<h3 class="text-lg font-bold font-serif-custom text-purple-100">나에게 건네는 단 하나의 질문</h3>
+</div> 
+
+<div class="py-3 border-y border-purple-700/40">
+<p id="cardQuestion" class="text-sm sm:text-base font-serif-custom text-purple-100 leading-relaxed">질문</p>
+</div> 
+
+<div class="p-4 bg-purple-900/30 border border-purple-500/30 rounded-2xl text-left space-y-1.5">
+<span class="text-[11px] font-semibold text-purple-300 flex items-center gap-1">🌿 아라의 다정한 조언</span>
+<p id="cardAdvice" class="text-xs sm:text-sm text-purple-200/90 leading-relaxed font-serif-custom">조언 내용</p>
+</div> 
+
+<div class="p-4 bg-gradient-to-r from-purple-900/50 to-fuchsia-900/50 border border-fuchsia-400/40 rounded-2xl space-y-1">
+<span class="text-[10px] text-fuchsia-300 font-semibold block">My Resolution</span>
+<p id="cardAnswer" class="font-handwrite text-2xl text-fuchsia-100 leading-snug">나의 한 줄 다짐</p>
+</div> 
+
+<div class="text-[10px] text-purple-300/60 font-serif-custom">아라(ARA)와 함께 마음의 답을 찾은 날</div>
+</div> 
+
+<div class="space-y-3">
+<button onclick="downloadCard()" class="w-full py-4 bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-semibold rounded-xl text-base shadow-lg flex items-center justify-center gap-2 transition-all">
+📸 ARA 카드 이미지로 저장하기
+</button>
+<p class="text-xs text-center text-purple-200/80 font-serif-custom py-1">"혹시 주변에 마음이 무거운 친구가 있다면, 이 카드를 가만히 건네보세요."</p>
+<button onclick="location.reload()" class="w-full py-3 bg-purple-900/40 hover:bg-purple-800/40 text-purple-200 text-xs border border-purple-500/30 rounded-xl transition-all">🔄 여행은 계속됩니다.</button>
+</div>
+</section> 
+
+</main> 
+
+<script>
+let step1_Cat = 0;
+let finalQuestion = '';
+let finalAdvice = ''; 
+
+const subCategories = {
+1: [
+{ title: "1. 남들과 비교하며 조급해질 때", internal: "내 삶의 페이스보다 타인의 속도에 나를 강제로 맞추려던 욕심에서 온 조급함일 수 있습니다.", external: "SNS나 주변의 자랑거리 등 타인이 보여주는 화려한 단면이 만든 환시일 수 있습니다." },
+{ title: "2. 노력에 비해 성과나 보상이 부족하다고 느낄 때", internal: "스스로에게 부여한 가치가 결과라는 숫자 하나에 갇혀 상처받고 있는 상태입니다.", external: "단기적인 성과만을 조급하게 요구하는 주변 환경의 압박일 수 있습니다." },
+{ title: "3. 미래에 대한 불확실성으로 불안할 때", internal: "모든 변수를 통제하려는 내 안의 완벽주의가 만들어낸 가상의 두려움입니다.", external: "급변하는 세상의 신호들에 과도하게 노출되어 생기는 정보의 과부하입니다." },
+{ title: "4. 내가 선택한 길이 맞는지 확신이 없을 때", internal: "나 자신의 직관을 믿지 못하고 자꾸 외부의 확답을 구하려는 불안입니다.", external: "사회가 정해놓은 평범함이라는 기준과 내 선택이 달라서 오는 고립감입니다." }
+],
+2: [
+{ title: "1. 타인의 기대나 부탁을 거절하기 힘들 때", internal: "거절하면 미움받을 것이라는 내 안의 오래된 두려움입니다.", external: "상대방이 나의 호의를 당연하게 여기고 타인의 경계를 침범하는 프레임입니다." },
+{ title: "2. 인간관계에서 오해나 상처를 입었을 때", internal: "상대에게 품었던 기대가 무너지며 생긴 서운함과 자책입니다.", external: "상대방의 개인적인 상황이나 감정 투사가 나에게 잘못 전달된 결과입니다." },
+{ title: "3. 나만 손해 보고 배려하는 것 같아 서운할 때", internal: "내 감정의 소모를 무릅쓰고 관계를 유지하려 애쓴 내 지친 마음입니다.", external: "내가 준 만큼 당연히 돌아와야 한다고 믿게 만드는 관계의 불균형입니다." },
+{ title: "4. 진정한 내 편이 없다고 느껴 외로울 때", internal: "진짜 내 솔직한 모습을 타인에게 보여주기 두려워하는 마음에 고립된 상태입니다.", external: "얕고 깊이 없는 현대의 표면적인 관계망이 주는 허무함입니다." }
+],
+3: [
+{ title: "1. 아무것도 하기 싫고 번아웃이 올 때", internal: "내 안의 에너지가 완전히 고갈되어 내 영혼이 보내는 간절한 휴식의 신호입니다.", external: "쉬지 않고 계속해서 무언가를 성취하라고 부추기는 과열된 환경입니다." },
+{ title: "2. 작은 일에도 쉽게 감정이 널뛰고 지칠 때", internal: "억눌러왔던 내 안의 미해결된 감정들이 정서적 과부하로 터져 나오는 것입니다.", external: "나를 계속해서 자극하고 평가하는 주변과의 관계적 마찰입니다." },
+{ title: "3. 나 자신을 자책하고 스스로가 마음에 안 들 때", internal: "내가 만들어둔 비현실적으로 높은 자아상과의 갭에서 오는 실망감입니다.", external: "타인들의 완벽해 보이는 모습과 나를 비교하게 만드는 환경입니다." },
+{ title: "4. 내 진짜 마음과 감정이 무엇인지 헷갈릴 때", internal: "내 오랜 진짜 욕망을 외면한 채 남들의 요구에 반응만 해온 결과입니다.", external: "내 목소리에 집중할 시간을 주지 않는 바쁜 일상과 소음들입니다." }
+]
+}; 
+
+const questionDatabase = {
+1: [
+{ q: "남들보다 뒤처지고 있다는 조급함은, 내가 만든 기준인가요 아니면 진짜 내 삶의 속도인가요?", a: "남의 시계에 내 시간을 맞추려 하지 마세요. 당신은 당신만의 가장 아름다운 계절에 피어나는 중입니다." },
+{ q: "타인의 성공에 눈이 가려 정작 내가 걸어온 소중한 발자국들을 스스로 깎아내리고 있진 않나요?", a: "속도보다 중요한 것은 방향입니다. 당신이 묵묵히 축적해 온 시간이 결코 사라지지 않습니다." },
+{ q: "지금 느끼는 불안함은, 사실 더 잘해내고 싶다는 내 안의 간절한 열망 아닐까요?", a: "불안은 당신이 진심이라는 증거입니다. 그 열정을 자책으로 바꾸지 말아주세요." }
+],
+2: [
+{ q: "모두에게 좋은 사람이 되려다 정작 가장 먼저 챙겨야 할 내 자신을 방치하진 않았나요?", a: "거절은 미움받을 짓이 아니라, 내 마음을 지켜내는 다정한 울타리입니다." },
+{ q: "상대방을 향한 미안함 때문에, 정작 내 안의 상처를 모른 척 지나치고 있진 않나요?", a: "남을 배려하듯 당신 자신의 감정에도 너그러워져 보세요. 당신의 마음도 소중합니다." },
+{ q: "남들의 인정이나 시선이 아닌, 온전히 '나'를 위해 내리고 싶은 선택은 무엇인가요?", a: "타인의 기대에 맞추기 위해 내 색깔을 잃어버리지 마세요. 있는 그대로 충분합니다." }
+],
+3: [
+{ q: "지금 느끼는 무기력함은 내 영혼이 잠시 쉬어가라고 보내는 다정한 신호가 아닐까요?", a: "멈춤은 후퇴가 아니라, 다음 걸음을 위한 충전입니다. 오늘만큼은 마음 편히 쉬어주세요." },
+{ q: "스스로에게 너무 가혹한 잣대를 대며 숨을 턱턱 막히게 만들고 있진 않나요?", a: "타인에게 건넸던 다정한 위로를 오늘만큼은 자기 자신에게 꼭 건네주세요." },
+{ q: "세상이 원하는 완벽한 모습에 나를 맞추느라, 솔직한 내 감정을 숨기고 있진 않나요?", a: "완벽하지 않아도 괜찮습니다. 당신의 솔직한 모습 자체가 이미 완벽한 작품입니다." }
+]
+}; 
+
+function nextStep(stepId) {
+document.querySelectorAll('main > section').forEach(el => el.classList.add('hidden'));
+document.getElementById(`step${stepId}`).classList.remove('hidden');
+} 
+
+function selectCategory(catIdx) {
+step1_Cat = catIdx;
+const subList = subCategories[catIdx];
+const container = document.getElementById('subCategoryList');
+container.innerHTML = '';
+document.getElementById('perspectiveView').classList.add('hidden');
+document.getElementById('step3Title').innerText = "조금 더 구체적인 상황을 골라볼까요?"; 
+
+subList.forEach((item, idx) => {
+const btn = document.createElement('button');
+btn.id = `subBtn_${idx}`;
+btn.className = "w-full p-4 text-left soft-card soft-card-hover rounded-xl text-purple-100 text-sm font-medium transition-all";
+btn.innerText = item.title;
+btn.onclick = () => handleSubSelect(idx, item);
+container.appendChild(btn);
+}); 
+
+nextStep('3');
+} 
+
+function handleSubSelect(selectedIndex, itemData) {
+const subList = subCategories[step1_Cat];
+subList.forEach((_, idx) => {
+const btn = document.getElementById(`subBtn_${idx}`);
+if (idx !== selectedIndex) {
+btn.classList.add('hidden');
+} else {
+btn.className = "w-full p-5 text-left bg-purple-900/60 border-2 border-fuchsia-400/80 rounded-2xl text-purple-100 font-bold text-base shadow-lg transition-all";
+}
+}); 
+
+document.getElementById('step3Title').innerText = "선택하신 상황의 입체적 시선";
+document.getElementById('perspectiveInternal').innerText = itemData.internal;
+document.getElementById('perspectiveExternal').innerText = itemData.external;
+document.getElementById('perspectiveView').classList.remove('hidden');
+} 
+
+function goToQuestions() {
+setupQuestions(step1_Cat);
+nextStep('4');
+} 
+
+function setupQuestions(catIdx) {
+const choices = questionDatabase[catIdx];
+const container = document.getElementById('questionChoices');
+container.innerHTML = ''; 
+
+choices.forEach((item) => {
+const btn = document.createElement('button');
+btn.className = "w-full p-5 text-left soft-card soft-card-hover rounded-2xl text-purple-100 text-sm font-serif-custom leading-relaxed transition-all";
+btn.innerText = item.q; 
+btn.onclick = () => { 
+finalQuestion = item.q; 
+finalAdvice = item.a; 
+document.getElementById('selectedQuestionDisplay').innerText = `"${finalQuestion}"`;
+nextStep('5');
+};
+container.appendChild(btn);
+});
+} 
+
+function finishCard() {
+const answer = document.getElementById('userAnswer').value.trim();
+document.getElementById('cardQuestion').innerText = `"${finalQuestion}"`;
+document.getElementById('cardAdvice').innerText = finalAdvice;
+document.getElementById('cardAnswer').innerText = answer ? answer : "내 마음속 작은 쉼표를 허락해 주기로 했다.";
+nextStep('6');
+} 
+
+function toggleAudio() {
+const audio = document.getElementById('bgm');
+const btn = document.getElementById('bgmBtn'); 
+
+if (audio.paused) {
+audio.play().then(() => {
+btn.innerHTML = '🎵 <span>음악 끄기</span>';
+}).catch(error => {
+console.log("오디오 재생 실패:", error);
+alert("음악 파일(.ogg) 경로를 다시 확인해 주세요.");
+});
+} else {
+audio.pause();
+btn.innerHTML = '🎵 <span>음악 켜기</span>';
+}
+} 
+
+function downloadCard() {
+const card = document.getElementById('araCard');
+html2canvas(card, { backgroundColor: '#181325', scale: 2 }).then(canvas => {
+const link = document.createElement('a');
+link.download = 'ARA_Mind_Card.png';
+link.href = canvas.toDataURL('image/png');
+link.click();
+});
+}
+</script>
+</body>
+</html>
